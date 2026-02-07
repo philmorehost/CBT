@@ -22,7 +22,8 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $sql = "SELECT u.user_id, u.first_name, u.last_name, u.email, u.status, r.role_name, u.profile_picture_path
             FROM users u
             LEFT JOIN roles r ON u.role_id = r.role_id
-            WHERE CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR u.email LIKE ?
+            WHERE (CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR u.email LIKE ?)
+              AND u.role_id != 1
             ORDER BY u.user_id ASC";
     $stmt = $conn->prepare($sql);
     $like_term = "%" . $search_term . "%";
@@ -33,6 +34,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $sql = "SELECT u.user_id, u.first_name, u.last_name, u.email, u.status, r.role_name, u.profile_picture_path
             FROM users u
             LEFT JOIN roles r ON u.role_id = r.role_id
+            WHERE u.role_id != 1
             ORDER BY u.user_id ASC";
     $result = $conn->query($sql);
 }

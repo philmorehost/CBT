@@ -16,6 +16,7 @@ $success_message = '';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $first_name = trim($_POST['first_name'] ?? '');
     $last_name = trim($_POST['last_name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
 
@@ -26,6 +27,28 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $sql = "UPDATE users SET first_name = ?, last_name = ?";
     $params = [$first_name, $last_name];
     $types = "ss";
+
+    // Allow Super Admin to change email
+    if ($_SESSION['role_id'] == 1) {
+        if (empty($email)) {
+            $errors[] = "Email is required.";
+        } else {
+            // Check if email is already taken by another user
+            $email_check_stmt = $conn->prepare("SELECT user_id FROM users WHERE email = ? AND user_id != ?");
+            $email_check_stmt->bind_param("si", $email, $user_id);
+            $email_check_stmt->execute();
+            if ($email_check_stmt->get_result()->num_rows > 0) {
+                $errors[] = "This email address is already in use.";
+            }
+            $email_check_stmt->close();
+
+            if (empty($errors)) {
+                $sql .= ", email = ?";
+                $params[] = $email;
+                $types .= "s";
+            }
+        }
+    }
 
     if (!empty($password)) {
         if (strlen($password) < 8) {
@@ -101,8 +124,13 @@ require_once __DIR__ . '/../includes/header.php';
                             <form action="profile.php" method="POST">
                                 <div class="mb-3">
                                     <label for="email" class="form-label">Email Address</label>
-                                    <input type="email" class="form-control" id="email" value="<?php echo htmlspecialchars($user['email']); ?>" readonly>
-                                    <small class="form-text text-muted">Your email address cannot be changed.</small>
+                                    <?php if ($_SESSION['role_id'] == 1): ?>
+                                        <input type="email" class="form-control" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+                                        <small class="form-text text-muted">Super Admins can update their email address.</small>
+                                    <?php else: ?>
+                                        <input type="email" class="form-control" id="email" value="<?php echo htmlspecialchars($user['email']); ?>" readonly>
+                                        <small class="form-text text-muted">Your email address cannot be changed.</small>
+                                    <?php endif; ?>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
