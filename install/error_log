@@ -1,0 +1,2 @@
+[16-Oct-2025 11:46:35 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/cbtschoolapp/public_html/install/index.php:90) in /home/cbtschoolapp/public_html/install/stage3_install.php on line 119
+[16-Oct-2025 11:48:00 UTC] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home/cbtschoolapp/public_html/install/index.php:86) in /home/cbtschoolapp/public_html/install/stage3_install.php on line 116
