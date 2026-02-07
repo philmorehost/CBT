@@ -57,4 +57,5 @@ if ($ans_stmt->execute()) {
 }
 
 $ans_stmt->close();
+$conn->close();
 ?>

@@ -146,6 +146,14 @@ require_once __DIR__ . '/../includes/header.php';
                                                     <a href="approve-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-success">Approve</a>
                                                     <a href="deny-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to deny and delete this user?');">Deny</a>
                                                 <?php else: ?>
+                                                    <?php if ($_SESSION['role_id'] == 1): ?>
+                                                        <a href="login-as-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-info" title="Login as User">
+                                                            <i class="bi bi-person-bounding-box"></i>
+                                                        </a>
+                                                        <a href="toggle-user-status.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm <?php echo ($user['status'] === 'active') ? 'btn-outline-warning' : 'btn-outline-success'; ?>">
+                                                            <?php echo ($user['status'] === 'active') ? 'Disable' : 'Enable'; ?>
+                                                        </a>
+                                                    <?php endif; ?>
                                                     <a href="edit-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
                                                     <a href="delete-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">Delete</a>
                                                 <?php endif; ?>
@@ -185,6 +193,14 @@ require_once __DIR__ . '/../includes/header.php';
                                                 <a href="approve-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-success">Approve</a>
                                                 <a href="deny-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">Deny</a>
                                             <?php else: ?>
+                                                <?php if ($_SESSION['role_id'] == 1): ?>
+                                                    <a href="login-as-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-info" title="Login as User">
+                                                        <i class="bi bi-person-bounding-box"></i> Login As
+                                                    </a>
+                                                    <a href="toggle-user-status.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm <?php echo ($user['status'] === 'active') ? 'btn-outline-warning' : 'btn-outline-success'; ?>">
+                                                        <?php echo ($user['status'] === 'active') ? 'Disable' : 'Enable'; ?>
+                                                    </a>
+                                                <?php endif; ?>
                                                 <a href="edit-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
                                                 <a href="delete-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?');">Delete</a>
                                             <?php endif; ?>

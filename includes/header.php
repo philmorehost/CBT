@@ -46,5 +46,19 @@ require_once __DIR__ . '/config.php';
 </head>
 <body>
 
+<?php if (isset($_SESSION['admin_user_id'])): ?>
+    <div class="alert alert-info border-0 rounded-0 mb-0 py-2">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-info-circle-fill me-2"></i>
+                You are currently logged in as <strong><?php echo htmlspecialchars($_SESSION['first_name']); ?></strong>.
+            </span>
+            <a href="<?php echo BASE_URL; ?>admin/return-to-admin.php" class="btn btn-sm btn-primary">
+                <i class="bi bi-arrow-left-circle me-1"></i> Return to Admin
+            </a>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="wrapper">
     <!-- Main content will go here -->

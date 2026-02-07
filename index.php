@@ -7,7 +7,6 @@ if (!file_exists(__DIR__ . '/includes/config.php')) {
 
 $pageTitle = "Dashboard";
 require_once __DIR__ . '/includes/config.php';
-require_once __DIR__ . '/includes/header.php';
 
 // --- Role-based routing ---
 if (isset($_SESSION['user_id'])) {
@@ -21,6 +20,7 @@ if (isset($_SESSION['user_id'])) {
 
     // If user is a regular User, display the student dashboard
     if ($role_id == 4) {
+        require_once __DIR__ . '/includes/header.php';
         $user_id = $_SESSION['user_id'];
 
         // --- Fetch user data ---
@@ -148,6 +148,7 @@ if (isset($_SESSION['user_id'])) {
 } else {
     // --- Public Welcome Page (if not logged in) ---
     $pageTitle = "Welcome";
+    require_once __DIR__ . '/includes/header.php';
     require_once __DIR__ . '/includes/_landing.php';
 }
 ?>
@@ -209,4 +210,5 @@ document.addEventListener('DOMContentLoaded', (event) => {
 
 <?php
 require_once __DIR__ . '/includes/footer.php';
+// $conn is closed in footer.php
 ?>

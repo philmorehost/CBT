@@ -3,10 +3,11 @@
 require_once __DIR__ . '/_navbar.php';
 
 // --- Self-correcting mechanism for landing_page_content table ---
-$check_table_sql = "SHOW TABLES LIKE 'landing_page_content'";
-$table_exists = $conn->query($check_table_sql);
+// Optimization: Only check if the table exists once per session
+if (!isset($_SESSION['landing_table_checked'])) {
+    $table_exists = $conn->query("SHOW TABLES LIKE 'landing_page_content'");
 
-if ($table_exists->num_rows == 0) {
+    if ($table_exists && $table_exists->num_rows == 0) {
     // Table does not exist, so create and populate it
     $create_table_sql = "
     CREATE TABLE `landing_page_content` (
@@ -34,15 +35,38 @@ if ($table_exists->num_rows == 0) {
     ('testimonial_3_image', 'assets/img/student3.jpg'),
     ('testimonial_3_quote', 'The NECO past questions were so helpful. I felt confident and prepared on the exam day. I highly recommend this to every student.');
     ";
-    $conn->query($insert_data_sql);
+        $conn->query($insert_data_sql);
+    }
+    $_SESSION['landing_table_checked'] = true;
 }
 
 // --- Fetch content from database ---
 $content_sql = "SELECT section_name, content FROM landing_page_content";
 $content_result = $conn->query($content_sql);
 $content = [];
-while ($row = $content_result->fetch_assoc()) {
-    $content[$row['section_name']] = $row['content'];
+
+if ($content_result) {
+    while ($row = $content_result->fetch_assoc()) {
+        $content[$row['section_name']] = $row['content'];
+    }
+} else {
+    // Fallback if query fails
+    $content = [
+        'hero_title' => 'Ace Your Exams with Confidence',
+        'hero_subtitle' => 'Your ultimate CBT practice platform for guaranteed success.',
+        'testimonial_1_name' => 'Student 1',
+        'testimonial_1_school' => 'School 1',
+        'testimonial_1_image' => 'assets/img/student1.jpg',
+        'testimonial_1_quote' => 'Great platform!',
+        'testimonial_2_name' => 'Student 2',
+        'testimonial_2_school' => 'School 2',
+        'testimonial_2_image' => 'assets/img/student2.jpg',
+        'testimonial_2_quote' => 'Excellent resources.',
+        'testimonial_3_name' => 'Student 3',
+        'testimonial_3_school' => 'School 3',
+        'testimonial_3_image' => 'assets/img/student3.jpg',
+        'testimonial_3_quote' => 'Highly recommended.'
+    ];
 }
 
 $stats = [
