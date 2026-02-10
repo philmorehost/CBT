@@ -22,7 +22,8 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $sql = "SELECT u.user_id, u.first_name, u.last_name, u.email, u.status, r.role_name, u.profile_picture_path
             FROM users u
             LEFT JOIN roles r ON u.role_id = r.role_id
-            WHERE CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR u.email LIKE ?
+            WHERE (CONCAT(u.first_name, ' ', u.last_name) LIKE ? OR u.email LIKE ?)
+              AND u.role_id != 1
             ORDER BY u.user_id ASC";
     $stmt = $conn->prepare($sql);
     $like_term = "%" . $search_term . "%";
@@ -33,6 +34,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $sql = "SELECT u.user_id, u.first_name, u.last_name, u.email, u.status, r.role_name, u.profile_picture_path
             FROM users u
             LEFT JOIN roles r ON u.role_id = r.role_id
+            WHERE u.role_id != 1
             ORDER BY u.user_id ASC";
     $result = $conn->query($sql);
 }
@@ -146,6 +148,14 @@ require_once __DIR__ . '/../includes/header.php';
                                                     <a href="approve-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-success">Approve</a>
                                                     <a href="deny-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to deny and delete this user?');">Deny</a>
                                                 <?php else: ?>
+                                                    <?php if ($_SESSION['role_id'] == 1): ?>
+                                                        <a href="login-as-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-info" title="Login as User">
+                                                            <i class="bi bi-person-bounding-box"></i>
+                                                        </a>
+                                                        <a href="toggle-user-status.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm <?php echo ($user['status'] === 'active') ? 'btn-outline-warning' : 'btn-outline-success'; ?>">
+                                                            <?php echo ($user['status'] === 'active') ? 'Disable' : 'Enable'; ?>
+                                                        </a>
+                                                    <?php endif; ?>
                                                     <a href="edit-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
                                                     <a href="delete-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">Delete</a>
                                                 <?php endif; ?>
@@ -185,6 +195,14 @@ require_once __DIR__ . '/../includes/header.php';
                                                 <a href="approve-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-success">Approve</a>
                                                 <a href="deny-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">Deny</a>
                                             <?php else: ?>
+                                                <?php if ($_SESSION['role_id'] == 1): ?>
+                                                    <a href="login-as-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-info" title="Login as User">
+                                                        <i class="bi bi-person-bounding-box"></i> Login As
+                                                    </a>
+                                                    <a href="toggle-user-status.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm <?php echo ($user['status'] === 'active') ? 'btn-outline-warning' : 'btn-outline-success'; ?>">
+                                                        <?php echo ($user['status'] === 'active') ? 'Disable' : 'Enable'; ?>
+                                                    </a>
+                                                <?php endif; ?>
                                                 <a href="edit-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
                                                 <a href="delete-user.php?id=<?php echo $user['user_id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?');">Delete</a>
                                             <?php endif; ?>

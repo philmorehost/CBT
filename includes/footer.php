@@ -29,6 +29,13 @@
 <!-- Custom App JS -->
 <script src="<?php echo BASE_URL; ?>assets/js/app.js"></script>
 
+<?php
+// Close the database connection if it exists
+if (isset($conn) && $conn instanceof mysqli) {
+    $conn->close();
+}
+?>
+
 <!-- PWA Service Worker Registration -->
 <script>
     if ('serviceWorker' in navigator) {
